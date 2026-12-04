@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   UserCheck,
   X,
 } from 'lucide-react'
@@ -28,13 +29,18 @@ export interface AppShellProps {
   isLoggingOut?: boolean
 }
 
-// Menu navigasi untuk halaman yang benar-benar sudah tersedia pada Tahap 2 (tanpa tautan mati)
+// Menu navigasi untuk halaman yang sudah tersedia sampai Tahap 3 (tanpa tautan mati)
 function getAvailableNavItems(): AppShellNavItem[] {
   const items: AppShellNavItem[] = [
     {
       to: '/dasbor',
       label: 'Dasbor',
       icon: LayoutDashboard,
+    },
+    {
+      to: '/pengaturan',
+      label: 'Pengaturan',
+      icon: Settings,
     },
     {
       to: '/ganti-kata-sandi',
@@ -76,7 +82,10 @@ export function AppShell({ children, user, onLogout, isLoggingOut = false }: App
     <nav aria-label="Navigasi utama" className="space-y-1 p-3">
       {navItems.map((item) => {
         const Icon = item.icon
-        const isActive = pathname === item.to
+        const isActive =
+          item.to === '/pengaturan'
+            ? pathname === '/pengaturan' || pathname.startsWith('/pengaturan/')
+            : pathname === item.to
         return (
           <Link
             key={item.to}

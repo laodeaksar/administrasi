@@ -12,6 +12,22 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim())
 }
 
+function resolveSslOption(databaseUrl: string): boolean | 'prefer' | 'require' | undefined {
+  try {
+    const parsed = new URL(databaseUrl)
+    if (parsed.searchParams.has('sslmode')) {
+      return undefined
+    }
+    const host = parsed.hostname.toLowerCase()
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return false
+    }
+    return 'require'
+  } catch {
+    return 'prefer'
+  }
+}
+
 // Mengembalikan instance koneksi Drizzle PostgreSQL secara lazy agar aplikasi tidak crash saat .env belum diisi
 export function getDb(): AppDatabase {
   if (cachedDb) {
@@ -25,10 +41,13 @@ export function getDb(): AppDatabase {
     )
   }
 
+  const ssl = resolveSslOption(databaseUrl)
+
   // prepare: false direkomendasikan untuk Supabase Transaction Pooler (port 6543)
   cachedSqlClient = postgres(databaseUrl, {
     prepare: false,
     max: 5,
+    ...(ssl !== undefined ? { ssl } : {}),
   })
 
   cachedDb = drizzle(cachedSqlClient, { schema })

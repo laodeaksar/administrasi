@@ -1,10 +1,19 @@
 import { Hono } from 'hono'
 import { getAuth } from '@/server/auth'
+import { getDatabaseHealth } from '@/server/db/bootstrap'
 import { isDatabaseConfigured } from '@/server/db/client'
 import { authRoutes } from '@/server/modules/auth/routes'
+import { settingsRoutes } from '@/server/modules/settings/routes'
+import { userManagementRoutes } from '@/server/modules/user-management/routes'
 
 // Aplikasi Hono utama yang berjalan di dalam TanStack Start (satu proyek, satu deployment)
 export const apiApp = new Hono().basePath('/api')
+
+// Endpoint pemeriksaan kesiapan database & migrasi awal (tanpa data sensitif)
+apiApp.get('/kesehatan', async (c) => {
+  const health = await getDatabaseHealth()
+  return c.json(health, health.ok ? 200 : 503)
+})
 
 // Menolak pendaftaran mandiri pada jalur Better Auth sebagai lapisan pengaman tambahan
 apiApp.all('/auth/sign-up/*', (c) => {
@@ -33,6 +42,10 @@ apiApp.all('/auth/*', async (c) => {
 
 // Modul autentikasi aplikasi (email/NISN, ganti kata sandi, keluar, verifikasi peran)
 apiApp.route('/autentikasi', authRoutes)
+
+// Modul pengaturan Admin & manajemen akun pengguna (dipasang berurutan dari jalur lebih spesifik)
+apiApp.route('/pengaturan/pengguna', userManagementRoutes)
+apiApp.route('/pengaturan', settingsRoutes)
 
 // Penanganan endpoint API yang tidak ditemukan
 apiApp.notFound((c) => {

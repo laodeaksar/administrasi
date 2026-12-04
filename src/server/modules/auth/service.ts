@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import { getAuth, getAuthUserById } from '@/server/auth'
 import { getDb, isDatabaseConfigured } from '@/server/db/client'
+import { ensureDatabaseBootstrapped } from '@/server/db/bootstrap'
 import { users } from '@/server/db/schema'
 import type { AuthUser } from '@/shared/types/auth'
 
@@ -46,6 +47,8 @@ export async function signInWithIdentifier(params: {
       message: 'Koneksi database belum diatur. Silakan lengkapi DATABASE_URL di pengaturan lingkungan.',
     }
   }
+
+  await ensureDatabaseBootstrapped()
 
   const trimmedIdentifier = params.identifier.trim()
   const db = getDb()

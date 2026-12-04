@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { and, eq } from 'drizzle-orm'
 import { getDb, isDatabaseConfigured } from '@/server/db/client'
+import { ensureDatabaseBootstrapped } from '@/server/db/bootstrap'
 import {
   academicYears,
   accounts,
@@ -213,6 +214,7 @@ export async function getServerSessionFromHeaders(headers: Headers): Promise<Aut
   }
 
   try {
+    await ensureDatabaseBootstrapped()
     const auth = getAuth()
     const rawSession = await auth.api.getSession({ headers })
     if (!rawSession?.session || !rawSession?.user) {
